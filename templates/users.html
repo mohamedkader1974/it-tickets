@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container-fluid py-4" style="margin-top: 100px;">
+    <div class="row mb-4">
+        <div class="col-12">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <h3 style="color: #1e3a8a; font-weight: 700;">
+                    <i class="fas fa-users-cog ms-2"></i>إدارة المستخدمين
+                </h3>
+                <a href="{{ url_for('add_user') }}" class="btn btn-primary">
+                    <i class="fas fa-user-plus ms-2"></i>إضافة مستخدم
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-12">
+            <div class="dashboard-card">
+                <div class="dashboard-card-header">
+                    <h5>قائمة المستخدمين</h5>
+                </div>
+                {% if users %}
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr style="border-top: 1px solid #e2e8f0;">
+                                <th>#</th>
+                                <th>الاسم الكامل</th>
+                                <th>اسم المستخدم</th>
+                                <th>البريد الإلكتروني</th>
+                                <th>القسم</th>
+                                <th>الدور</th>
+                                <th>الحالة</th>
+                                <th>الإجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for user in users %}
+                            <tr>
+                                <td>{{ user.id }}</td>
+                                <td>
+                                    <i class="fas fa-user-circle ms-2"></i>{{ user.full_name }}
+                                </td>
+                                <td>{{ user.username }}</td>
+                                <td>{{ user.email }}</td>
+                                <td>{{ user.department.name if user.department else '-' }}</td>
+                                <td>
+                                    <form method="POST" action="{{ url_for('update_user_role', user_id=user.id) }}" style="display: inline;">
+                                        <select name="role" class="form-select form-select-sm" style="width: auto; display: inline-block;" onchange="this.form.submit()">
+                                            <option value="admin" {% if user.role == 'admin' %}selected{% endif %}>مدير</option>
+                                            <option value="support" {% if user.role == 'support' %}selected{% endif %}>دعم فني</option>
+                                            <option value="employee" {% if user.role == 'employee' %}selected{% endif %}>موظف</option>
+                                        </select>
+                                    </form>
+                                </td>
+                                <td>
+                                    {% if user.is_active %}
+                                    <span class="badge bg-success">نشط</span>
+                                    {% else %}
+                                    <span class="badge bg-danger">معطل</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <form method="POST" action="{{ url_for('toggle_user_status', user_id=user.id) }}" style="display: inline;">
+                                        <button type="submit" class="btn btn-sm {% if user.is_active %}btn-warning{% else %}btn-success{% endif %}">
+                                            {% if user.is_active %}
+                                            <i class="fas fa-ban ms-1"></i>تعطيل
+                                            {% else %}
+                                            <i class="fas fa-check ms-1"></i>تفعيل
+                                            {% endif %}
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted text-center py-4">لا يوجد مستخدمين</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

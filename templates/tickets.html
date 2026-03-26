@@ -1,0 +1,115 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container-fluid py-4" style="margin-top: 100px;">
+    <div class="row mb-4">
+        <div class="col-12">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <h3 style="color: #1e3a8a; font-weight: 700;">
+                    <i class="fas fa-list ms-2"></i>قائمة التذاكر
+                </h3>
+                <a href="{{ url_for('create_ticket') }}" class="btn btn-primary">
+                    <i class="fas fa-plus-circle ms-2"></i>تذكرة جديدة
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filter Buttons -->
+    <div class="row mb-3">
+        <div class="col-12">
+            <div class="filter-buttons">
+                <a href="{{ url_for('tickets', status='all') }}" 
+                   class="filter-btn {% if status_filter == 'all' %}active{% endif %}">
+                    جميع التذاكر
+                </a>
+                <a href="{{ url_for('tickets', status='Open') }}" 
+                   class="filter-btn {% if status_filter == 'Open' %}active{% endif %}">
+                    مفتوحة
+                </a>
+                <a href="{{ url_for('tickets', status='In Progress') }}" 
+                   class="filter-btn {% if status_filter == 'In Progress' %}active{% endif %}">
+                    قيد المعالجة
+                </a>
+                <a href="{{ url_for('tickets', status='Resolved') }}" 
+                   class="filter-btn {% if status_filter == 'Resolved' %}active{% endif %}">
+                    تم حلها
+                </a>
+                <a href="{{ url_for('tickets', status='Closed') }}" 
+                   class="filter-btn {% if status_filter == 'Closed' %}active{% endif %}">
+                    مغلقة
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tickets Table -->
+    <div class="row">
+        <div class="col-12">
+            <div class="dashboard-card">
+                {% if tickets %}
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr style="border-top: 1px solid #e2e8f0;">
+                                <th>#</th>
+                                <th>الموضوع</th>
+                                <th>النوع</th>
+                                <th>الأولوية</th>
+                                <th>الحالة</th>
+                                <th>الغرفة</th>
+                                <th>التاريخ</th>
+                                <th>الإجراء</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for ticket in tickets %}
+                            <tr>
+                                <td><span class="ticket-id">#{{ ticket.id }}</span></td>
+                                <td>{{ ticket.title }}</td>
+                                <td>{{ ticket.issue_type }}</td>
+                                <td>
+                                    {% if ticket.priority == 'Critical' %}
+                                    <span class="badge bg-danger">حرج</span>
+                                    {% elif ticket.priority == 'High' %}
+                                    <span class="badge bg-warning">عالي</span>
+                                    {% elif ticket.priority == 'Normal' %}
+                                    <span class="badge bg-info">عادي</span>
+                                    {% else %}
+                                    <span class="badge bg-secondary">منخفض</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if ticket.status == 'Open' %}
+                                    <span class="badge bg-danger">مفتوح</span>
+                                    {% elif ticket.status == 'In Progress' %}
+                                    <span class="badge bg-warning">قيد المعالجة</span>
+                                    {% elif ticket.status == 'Resolved' %}
+                                    <span class="badge bg-info">تم حله</span>
+                                    {% else %}
+                                    <span class="badge bg-success">مغلق</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ ticket.room_number }}</td>
+                                <td>{{ ticket.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                                <td>
+                                    <a href="{{ url_for('ticket_details', ticket_id=ticket.id) }}" class="btn btn-sm btn-outline-primary">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-inbox" style="font-size: 3rem; color: #cbd5e1;"></i>
+                    <p class="text-muted mt-3">لا توجد تذاكر</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

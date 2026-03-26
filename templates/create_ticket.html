@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container-fluid py-4" style="margin-top: 100px;">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h3 style="color: #1e3a8a; font-weight: 700;">
+                <i class="fas fa-plus-circle ms-2"></i>إنشاء تذكرة جديدة
+            </h3>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <div class="dashboard-card">
+                <form method="POST" action="{{ url_for('create_ticket') }}">
+                    <div class="mb-3">
+                        <label for="title" class="form-label">العنوان <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="title" name="title" required placeholder="أدخل عنوان التذكرة">
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="description" class="form-label">الوصف <span class="text-danger">*</span></label>
+                        <textarea class="form-control" id="description" name="description" rows="5" required placeholder="اشرح المشكلة بالتفصيل"></textarea>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="issue_type" class="form-label">نوع المشكلة <span class="text-danger">*</span></label>
+                            <select class="form-select" id="issue_type" name="issue_type" required>
+                                <option value="">اختر نوع المشكلة</option>
+                                <option value="Hardware">أجهزة (Hardware)</option>
+                                <option value="Software">برمجيات (Software)</option>
+                                <option value="Network">شبكة (Network)</option>
+                                <option value="Other">أخرى</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label for="priority" class="form-label">الأولوية <span class="text-danger">*</span></label>
+                            <select class="form-select" id="priority" name="priority" required>
+                                <option value="Low">منخفضة</option>
+                                <option value="Normal" selected>عادية</option>
+                                <option value="High">عالية</option>
+                                <option value="Critical">حرجة</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="room_number" class="form-label">رقم الغرفة <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="room_number" name="room_number" required placeholder="مثال: 201">
+                    </div>
+
+                    <div style="display: flex; gap: 10px; justify-content: flex-end;">
+                        <a href="{{ url_for('tickets') }}" class="btn btn-secondary">
+                            <i class="fas fa-times ms-2"></i>إلغاء
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save ms-2"></i>إنشاء التذكرة
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

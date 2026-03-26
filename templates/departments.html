@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container-fluid py-4" style="margin-top: 100px;">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h3 style="color: #1e3a8a; font-weight: 700;">
+                <i class="fas fa-sitemap ms-2"></i>إدارة الأقسام
+            </h3>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-lg-4">
+            <div class="dashboard-card">
+                <div class="dashboard-card-header">
+                    <h5>إضافة قسم جديد</h5>
+                </div>
+                <form method="POST" action="{{ url_for('departments') }}">
+                    <input type="hidden" name="action" value="add">
+                    <div class="mb-3">
+                        <label for="name" class="form-label">اسم القسم</label>
+                        <input type="text" class="form-control" id="name" name="name" required placeholder="أدخل اسم القسم">
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="fas fa-plus ms-2"></i>إضافة
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-lg-8">
+            <div class="dashboard-card">
+                <div class="dashboard-card-header">
+                    <h5>قائمة الأقسام</h5>
+                </div>
+                {% if departments %}
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr style="border-top: 1px solid #e2e8f0;">
+                                <th>#</th>
+                                <th>اسم القسم</th>
+                                <th>تاريخ الإنشاء</th>
+                                <th>الإجراء</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for dept in departments %}
+                            <tr>
+                                <td>{{ dept.id }}</td>
+                                <td>
+                                    <i class="fas fa-folder ms-2" style="color: #1e3a8a;"></i>{{ dept.name }}
+                                </td>
+                                <td>{{ dept.created_at.strftime('%Y-%m-%d') }}</td>
+                                <td>
+                                    <form method="POST" action="{{ url_for('departments') }}" style="display: inline;">
+                                        <input type="hidden" name="action" value="delete">
+                                        <input type="hidden" name="dept_id" value="{{ dept.id }}">
+                                        <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('هل أنت متأكد؟')">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted text-center py-4">لا توجد أقسام</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

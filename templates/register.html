@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="register-container">
+    <div class="register-card">
+        <div class="text-center mb-4">
+            <i class="fas fa-user-plus" style="font-size: 3rem; color: #1e3a8a;"></i>
+            <h2 style="color: #1e3a8a; margin-top: 15px; font-weight: 700;">إنشاء حساب جديد</h2>
+        </div>
+
+        <form method="POST" action="{{ url_for('register') }}" class="register-form">
+            <div class="mb-3">
+                <label for="full_name" class="form-label">الاسم الكامل</label>
+                <input type="text" class="form-control" id="full_name" name="full_name" required>
+            </div>
+
+            <div class="mb-3">
+                <label for="username" class="form-label">اسم المستخدم</label>
+                <input type="text" class="form-control" id="username" name="username" required>
+            </div>
+
+            <div class="mb-3">
+                <label for="email" class="form-label">البريد الإلكتروني</label>
+                <input type="email" class="form-control" id="email" name="email" required>
+            </div>
+
+            <div class="mb-3">
+                <label for="department_id" class="form-label">القسم (اختياري)</label>
+                <select class="form-select" id="department_id" name="department_id">
+                    <option value="">اختر قسماً</option>
+                    {% for dept in departments %}
+                    <option value="{{ dept.id }}">{{ dept.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label for="password" class="form-label">كلمة المرور</label>
+                <input type="password" class="form-control" id="password" name="password" required>
+            </div>
+
+            <div class="mb-3">
+                <label for="confirm_password" class="form-label">تأكيد كلمة المرور</label>
+                <input type="password" class="form-control" id="confirm_password" name="confirm_password" required>
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100">إنشاء الحساب</button>
+
+            <hr>
+
+            <p class="text-center text-muted mb-0">
+                هل تملك حساب بالفعل؟ <a href="{{ url_for('login') }}">تسجيل الدخول</a>
+            </p>
+        </form>
+    </div>
+</div>
+{% endblock %}

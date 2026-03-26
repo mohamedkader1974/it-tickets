@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container-fluid py-4" style="margin-top: 100px;">
+    <div class="row mb-4">
+        <div class="col-12">
+            <a href="{{ url_for('users') }}" class="btn btn-outline-secondary mb-3">
+                <i class="fas fa-arrow-right ms-2"></i>العودة
+            </a>
+            <h3 style="color: #1e3a8a; font-weight: 700;">
+                <i class="fas fa-user-plus ms-2"></i>إضافة مستخدم جديد
+            </h3>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <div class="dashboard-card">
+                <form method="POST" action="{{ url_for('add_user') }}">
+                    <div class="mb-3">
+                        <label for="full_name" class="form-label">الاسم الكامل <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="full_name" name="full_name" required placeholder="أدخل الاسم الكامل">
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="username" class="form-label">اسم المستخدم <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="username" name="username" required placeholder="أدخل اسم المستخدم" pattern="[a-zA-Z0-9_]{3,}" title="يجب أن يكون 3 أحرف على الأقل ويحتوي على أحرف وأرقام فقط">
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="email" class="form-label">البريد الإلكتروني <span class="text-danger">*</span></label>
+                        <input type="email" class="form-control" id="email" name="email" required placeholder="أدخل البريد الإلكتروني">
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="password" class="form-label">كلمة المرور <span class="text-danger">*</span></label>
+                        <input type="password" class="form-control" id="password" name="password" required placeholder="أدخل كلمة مرور قوية" minlength="6">
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="role" class="form-label">الدور <span class="text-danger">*</span></label>
+                            <select class="form-select" id="role" name="role" required>
+                                <option value="">اختر الدور</option>
+                                <option value="admin">مدير النظام</option>
+                                <option value="support">موظف دعم فني</option>
+                                <option value="employee">موظف</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label for="department_id" class="form-label">القسم (اختياري)</label>
+                            <select class="form-select" id="department_id" name="department_id">
+                                <option value="">اختر قسماً</option>
+                                {% for dept in departments %}
+                                <option value="{{ dept.id }}">{{ dept.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <div style="display: flex; gap: 10px; justify-content: flex-end;">
+                        <a href="{{ url_for('users') }}" class="btn btn-secondary">
+                            <i class="fas fa-times ms-2"></i>إلغاء
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save ms-2"></i>إنشاء المستخدم
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

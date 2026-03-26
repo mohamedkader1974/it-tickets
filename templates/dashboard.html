@@ -1,0 +1,145 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container-fluid py-4" style="margin-top: 100px;">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h3 style="color: #1e3a8a; font-weight: 700;">
+                <i class="fas fa-chart-line ms-2"></i>لوحة التحكم
+            </h3>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-6 col-lg-2">
+            <div class="stat-card">
+                <div class="stat-icon" style="background-color: #dbeafe;">
+                    <i class="fas fa-ticket-alt" style="color: #1e3a8a;"></i>
+                </div>
+                <div class="stat-content">
+                    <p class="stat-label">إجمالي التذاكر</p>
+                    <h3 class="stat-value">{{ total_tickets }}</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-2">
+            <div class="stat-card">
+                <div class="stat-icon" style="background-color: #fef2f2;">
+                    <i class="fas fa-exclamation-circle" style="color: #dc2626;"></i>
+                </div>
+                <div class="stat-content">
+                    <p class="stat-label">مفتوحة</p>
+                    <h3 class="stat-value">{{ open_tickets }}</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-2">
+            <div class="stat-card">
+                <div class="stat-icon" style="background-color: #fef3c7;">
+                    <i class="fas fa-spinner" style="color: #b45309;"></i>
+                </div>
+                <div class="stat-content">
+                    <p class="stat-label">قيد المعالجة</p>
+                    <h3 class="stat-value">{{ in_progress_tickets }}</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-2">
+            <div class="stat-card">
+                <div class="stat-icon" style="background-color: #dbeafe;">
+                    <i class="fas fa-check-circle" style="color: #0284c7;"></i>
+                </div>
+                <div class="stat-content">
+                    <p class="stat-label">تم حلها</p>
+                    <h3 class="stat-value">{{ resolved_tickets }}</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-2">
+            <div class="stat-card">
+                <div class="stat-icon" style="background-color: #dcfce7;">
+                    <i class="fas fa-lock" style="color: #15803d;"></i>
+                </div>
+                <div class="stat-content">
+                    <p class="stat-label">مغلقة</p>
+                    <h3 class="stat-value">{{ closed_tickets }}</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Tickets -->
+    <div class="row">
+        <div class="col-12">
+            <div class="dashboard-card">
+                <div class="dashboard-card-header">
+                    <h5 style="color: #1e3a8a; font-weight: 700;">
+                        <i class="fas fa-history ms-2"></i>التذاكر الأخيرة
+                    </h5>
+                </div>
+                {% if user_tickets %}
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr style="border-top: 1px solid #e2e8f0;">
+                                <th>رقم التذكرة</th>
+                                <th>الموضوع</th>
+                                <th>النوع</th>
+                                <th>الأولوية</th>
+                                <th>الحالة</th>
+                                <th>التاريخ</th>
+                                <th>الإجراء</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for ticket in user_tickets[:5] %}
+                            <tr>
+                                <td><span class="ticket-id">#{{ ticket.id }}</span></td>
+                                <td>{{ ticket.title[:30] }}...</td>
+                                <td>{{ ticket.issue_type }}</td>
+                                <td>
+                                    {% if ticket.priority == 'Critical' %}
+                                    <span class="badge bg-danger">حرج</span>
+                                    {% elif ticket.priority == 'High' %}
+                                    <span class="badge bg-warning">عالي</span>
+                                    {% elif ticket.priority == 'Normal' %}
+                                    <span class="badge bg-info">عادي</span>
+                                    {% else %}
+                                    <span class="badge bg-secondary">منخفض</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if ticket.status == 'Open' %}
+                                    <span class="badge bg-danger">مفتوح</span>
+                                    {% elif ticket.status == 'In Progress' %}
+                                    <span class="badge bg-warning">قيد المعالجة</span>
+                                    {% elif ticket.status == 'Resolved' %}
+                                    <span class="badge bg-info">تم حله</span>
+                                    {% else %}
+                                    <span class="badge bg-success">مغلق</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ ticket.created_at.strftime('%Y-%m-%d') }}</td>
+                                <td>
+                                    <a href="{{ url_for('ticket_details', ticket_id=ticket.id) }}" class="btn btn-sm btn-outline-primary">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted text-center py-4">لا توجد تذاكر</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,226 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container-fluid py-4" style="margin-top: 100px;">
+    <div class="row mb-4">
+        <div class="col-12">
+            <a href="{{ url_for('tickets') }}" class="btn btn-outline-secondary mb-3">
+                <i class="fas fa-arrow-right ms-2"></i>العودة
+            </a>
+            <h3 style="color: #1e3a8a; font-weight: 700;">
+                <i class="fas fa-ticket-alt ms-2"></i>تفاصيل التذكرة #{{ ticket.id }}
+            </h3>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <!-- Ticket Details -->
+            <div class="dashboard-card mb-3">
+                <div class="dashboard-card-header">
+                    <h5>معلومات التذكرة</h5>
+                </div>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <p class="text-muted" style="font-size: 0.9rem;">الموضوع</p>
+                        <h5>{{ ticket.title }}</h5>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <p class="text-muted" style="font-size: 0.9rem;">الحالة</p>
+                        <div>
+                            {% if ticket.status == 'Open' %}
+                            <span class="badge bg-danger">مفتوح</span>
+                            {% elif ticket.status == 'In Progress' %}
+                            <span class="badge bg-warning">قيد المعالجة</span>
+                            {% elif ticket.status == 'Resolved' %}
+                            <span class="badge bg-info">تم حله</span>
+                            {% else %}
+                            <span class="badge bg-success">مغلق</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <hr>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <p class="text-muted" style="font-size: 0.9rem;">النوع</p>
+                        <p>{{ ticket.issue_type }}</p>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <p class="text-muted" style="font-size: 0.9rem;">الأولوية</p>
+                        <div>
+                            {% if ticket.priority == 'Critical' %}
+                            <span class="badge bg-danger">حرج</span>
+                            {% elif ticket.priority == 'High' %}
+                            <span class="badge bg-warning">عالي</span>
+                            {% elif ticket.priority == 'Normal' %}
+                            <span class="badge bg-info">عادي</span>
+                            {% else %}
+                            <span class="badge bg-secondary">منخفض</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <hr>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <p class="text-muted" style="font-size: 0.9rem;">رقم الغرفة</p>
+                        <p>{{ ticket.room_number }}</p>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <p class="text-muted" style="font-size: 0.9rem;">تاريخ الإنشاء</p>
+                        <p>{{ ticket.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</p>
+                    </div>
+                </div>
+
+                <hr>
+
+                <div class="mb-3">
+                    <p class="text-muted" style="font-size: 0.9rem;">الوصف</p>
+                    <p>{{ ticket.description }}</p>
+                </div>
+
+                {% if ticket.assigned_agent %}
+                <div class="mb-3">
+                    <p class="text-muted" style="font-size: 0.9rem;">معين إلى</p>
+                    <p>{{ ticket.assigned_agent.full_name }}</p>
+                </div>
+                {% endif %}
+
+                {% if ticket.seen_agent %}
+                <div class="mb-3">
+                    <p class="text-muted" style="font-size: 0.9rem;">تمت مشاهدة التذكرة بواسطة</p>
+                    <p>{{ ticket.seen_agent.full_name }}</p>
+                </div>
+                {% endif %}
+
+                {% if ticket.solution %}
+                <hr>
+                <div class="mb-3">
+                    <p class="text-muted" style="font-size: 0.9rem;">الحل</p>
+                    <div class="alert alert-success">{{ ticket.solution }}</div>
+                </div>
+
+                {% if ticket.resolver %}
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <p class="text-muted" style="font-size: 0.9rem;">تم الحل بواسطة</p>
+                        <p>{{ ticket.resolver.full_name }}</p>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <p class="text-muted" style="font-size: 0.9rem;">تاريخ الحل</p>
+                        <p>{{ ticket.resolved_at.strftime('%Y-%m-%d %H:%M:%S') if ticket.resolved_at else 'N/A' }}</p>
+                    </div>
+                </div>
+                {% endif %}
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Actions Sidebar -->
+        <div class="col-lg-4">
+            {% if current_user.role in ['support', 'admin'] and ticket.status != 'Closed' %}
+            
+            <!-- Assign Ticket -->
+            {% if ticket.status == 'Open' %}
+            <div class="dashboard-card mb-3">
+                <div class="dashboard-card-header">
+                    <h5>تعيين التذكرة</h5>
+                </div>
+                <form method="POST" action="{{ url_for('ticket_details', ticket_id=ticket.id) }}">
+                    <input type="hidden" name="action" value="assign">
+                    <div class="mb-3">
+                        <label for="assigned_to" class="form-label">اختر موظف الدعم</label>
+                        <select class="form-select" id="assigned_to" name="assigned_to" required>
+                            <option value="">اختر...</option>
+                            {% for staff in support_staff %}
+                            <option value="{{ staff.id }}">{{ staff.full_name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="fas fa-check ms-2"></i>تعيين
+                    </button>
+                </form>
+            </div>
+            {% endif %}
+
+            <!-- Update Status -->
+            {% if ticket.status != 'Resolved' and ticket.status != 'Closed' %}
+            <div class="dashboard-card mb-3">
+                <div class="dashboard-card-header">
+                    <h5>تحديث الحالة</h5>
+                </div>
+                <form method="POST" action="{{ url_for('ticket_details', ticket_id=ticket.id) }}">
+                    <input type="hidden" name="action" value="update_status">
+                    <div class="mb-3">
+                        <select class="form-select" name="status" required>
+                            <option value="Open" {% if ticket.status == 'Open' %}selected{% endif %}>مفتوح</option>
+                            <option value="In Progress" {% if ticket.status == 'In Progress' %}selected{% endif %}>قيد المعالجة</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-info w-100">
+                        <i class="fas fa-sync ms-2"></i>تحديث
+                    </button>
+                </form>
+            </div>
+            {% endif %}
+
+            <!-- Resolve Ticket -->
+            {% if ticket.status != 'Resolved' and ticket.status != 'Closed' %}
+            <div class="dashboard-card mb-3">
+                <div class="dashboard-card-header">
+                    <h5>حل التذكرة</h5>
+                </div>
+                <form method="POST" action="{{ url_for('ticket_details', ticket_id=ticket.id) }}">
+                    <input type="hidden" name="action" value="resolve">
+                    <div class="mb-3">
+                        <label for="solution" class="form-label">الحل</label>
+                        <textarea class="form-control" id="solution" name="solution" rows="4" required placeholder="اكتب الحل..."></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-success w-100">
+                        <i class="fas fa-check-circle ms-2"></i>حل التذكرة
+                    </button>
+                </form>
+            </div>
+            {% endif %}
+
+            <!-- Close Ticket -->
+            {% if ticket.solution and ticket.status == 'Resolved' %}
+            <div class="dashboard-card mb-3">
+                <div class="dashboard-card-header">
+                    <h5>إغلاق التذكرة</h5>
+                </div>
+                <form method="POST" action="{{ url_for('ticket_details', ticket_id=ticket.id) }}">
+                    <input type="hidden" name="action" value="close">
+                    <button type="submit" class="btn btn-danger w-100">
+                        <i class="fas fa-lock ms-2"></i>إغلاق التذكرة
+                    </button>
+                </form>
+            </div>
+            {% endif %}
+
+            {% endif %}
+
+            <!-- Ticket Info -->
+            <div class="dashboard-card">
+                <div class="dashboard-card-header">
+                    <h5>معلومات إضافية</h5>
+                </div>
+                <div class="mb-3">
+                    <p class="text-muted" style="font-size: 0.9rem;">منشأة بواسطة</p>
+                    <p>{{ ticket.creator.full_name }}</p>
+                </div>
+                <div class="mb-3">
+                    <p class="text-muted" style="font-size: 0.9rem;">تم آخر تحديث</p>
+                    <p>{{ ticket.updated_at.strftime('%Y-%m-%d') }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
